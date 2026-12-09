@@ -1,0 +1,3 @@
+MODE=/mnt/SDCARD/.userdata/g350/side-lights
+ONE_LIGHT=/sys/class/leds/red:status/brightness
+CHARGER=/sys/class/power_supply/dc-charger/online

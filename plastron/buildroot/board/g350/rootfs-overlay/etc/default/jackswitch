@@ -1,0 +1,3 @@
+# SPK restored the built-in speaker on the tested G350; HP was silent.
+# Headphones and automatic jack detection still need a separate test.
+OUTPUT=SPK

@@ -90,6 +90,20 @@ static bool label_is(const device_profile *p, in_button b, const char *label)
 	return k && !strcmp(k->label, label);
 }
 
+/* The G350 motor is separate from the genuine R36S's USB-power pin. */
+static void g350(void)
+{
+    const device_profile *p = &device_profile_g350;
+    ck(p->rumble && !device_profile_r36s.rumble,
+       "G350 exposes its motor without enabling rumble on a genuine R36S");
+    ck(!strcmp(p->userdata, "g350") && !strcmp(p->boot_label, "G350BOOT"),
+       "G350 keeps state and boot identity separate from R36S");
+    ck(p->screen.panel_w == 640 && p->screen.panel_h == 480 && !p->screen.turn,
+       "G350 uses its 640x480 landscape panel");
+    ck(!p->model && !p->model_borrowed,
+       "G350 test build does not present another handheld's unmeasured model");
+}
+
 static void pixel2(void)
 {
 	const device_profile *p = &device_profile_pixel2;
@@ -840,6 +854,7 @@ int main(void)
 		ck(n == 0 ZY_HANDHELDS(ZY_COUNT) + 1, "every handheld in config/handhelds is linked, and the host");
 #undef ZY_COUNT
 	}
+	g350();
 	pixel2();
 	brick();
 	smartpro();

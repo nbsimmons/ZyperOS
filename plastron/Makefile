@@ -449,3 +449,9 @@ start-soc-check:
 		cc -std=c11 -Wall -Wextra -Werror -O1 -I$(START_SOC_OUT) -o $(START_SOC_OUT)/check \
 			buildroot/board/px2/start-soc-check.c && \
 		$(START_SOC_OUT)/check
+
+# Experimental G350 test card, on the same RK3326 builder as R36S.
+.PHONY: g350
+g350: builder volume cores
+	$(DOCKER_RUN) env FLAVOR=g350 sh /src/scripts/build.sh $(G350_TARGET)
+	$(if $(G350_TARGET),,$(MAKE) copy-out OUTPUT=output-g350 CARD=g350-sdcard.img)

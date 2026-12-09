@@ -1,0 +1,1 @@
+ONLINE=/sys/class/power_supply/dc-charger/online

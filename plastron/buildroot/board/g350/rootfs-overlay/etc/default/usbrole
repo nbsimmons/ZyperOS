@@ -1,0 +1,6 @@
+ROLE=host
+
+FACTS_REGULATORS="usb_midu otg_switch"
+FACTS_PX30_USB2PHY=0xff2c0000
+
+FACTS_DWC2=0xff300000

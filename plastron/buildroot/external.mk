@@ -33,6 +33,8 @@ define R36S_LINUX_ADD_DTS
 		printf '%s\n' 'dtb-$$(CONFIG_ARCH_ROCKCHIP) += rk3326-gameconsole-r36s.dtb rk3326-gameconsole-r36s-zyperos.dtb' \
 		'DTC_FLAGS_rk3326-gameconsole-r36s := -@' 'DTC_FLAGS_rk3326-gameconsole-r36s-zyperos := -@' \
 		>> $(@D)/arch/arm64/boot/dts/rockchip/Makefile
+	grep -q 'dtb-.*rk3326-batlexp-g350-zyperos.dtb' $(@D)/arch/arm64/boot/dts/rockchip/Makefile || \
+		echo 'dtb-$$(CONFIG_ARCH_ROCKCHIP) += rk3326-batlexp-g350-zyperos.dtb' >> $(@D)/arch/arm64/boot/dts/rockchip/Makefile
 endef
 ifneq ($(findstring r36s,$(BR2_LINUX_KERNEL_INTREE_DTS_NAME)),)
 LINUX_PRE_BUILD_HOOKS += R36S_LINUX_ADD_DTS
