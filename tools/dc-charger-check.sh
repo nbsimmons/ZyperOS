@@ -84,9 +84,18 @@ grep -qx "ONLINE=$ONLINE" $B/rootfs-overlay/etc/default/lastoff &&
 grep -q '^	\.no_charge_limit = true,' src/device/r36s_profile.c &&
 	ok "the R36S's profile offers no Charge Limit (no_charge_limit)" ||
 	bad "src/device/r36s_profile.c does not set .no_charge_limit = true"
+# G350's test build inherits that DC charger and its limit policy. Hold the
+# inheritance and its reader together rather than exempting an arbitrary id.
+grep -q '#include "rk3326-gameconsole-r36s-zyperos.dts"' \
+	plastron/buildroot/board/r36s/dts/rk3326-batlexp-g350-zyperos.dts &&
+	grep -q "^#define RK_DC_ONLINE[[:space:]]*\"$ONLINE\"" src/device/g350.c &&
+	grep -q '\.no_charge_limit = true' src/device/g350_profile.c &&
+	grep -qx "ONLINE=$ONLINE" plastron/buildroot/board/g350/rootfs-overlay/etc/default/lastoff &&
+	ok "G350 inherits the same DC charger, reader and no-limit policy" ||
+	bad "G350's DC charger inheritance, reader or no-limit policy disagrees"
 for f in src/device/*_profile.c; do
-	[ "$f" = src/device/r36s_profile.c ] && continue
-	grep -q 'no_charge_limit' "$f" && bad "$f sets no_charge_limit: only the R36S's DC charger has no limit"
+	case $f in src/device/r36s_profile.c|src/device/g350_profile.c) continue ;; esac
+	grep -q 'no_charge_limit' "$f" && bad "$f sets no_charge_limit without a checked external DC charger"
 done
 M=src/main.c
 mfn() { awk -v f="$1" 'index($0, f) == 1 { on = 1 } on { print } on && /^}/ { exit }' "$M"; }

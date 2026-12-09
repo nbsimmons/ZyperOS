@@ -34,6 +34,15 @@ assert 'zy_overlay' not in prelude
 assert 'G350BOOT' in read(board + 'genimage.cfg')
 assert 'BOOT_LABEL=G350BOOT' in read(board + 'rootfs-overlay/etc/default/datapart')
 assert '.userdata/g350' in read('sd/g350/device.sh')
+# Without a board facts file usbdrive falls back to Pixel 2's portrait
+# display, opposite A/B caps and unheld port; it would also lose its hold
+# capability in /etc/zyperos/system.
+drive = read(board + 'usbdrive.h')
+assert re.search(r'#define DEV_TURNED\s+false', drive)
+assert re.search(r'#define DEV_KEY_A\s+BTN_EAST', drive)
+assert re.search(r'#define DEV_KEY_B\s+BTN_SOUTH', drive)
+assert re.search(r'#define DEV_PORT_HOLD\s+"/run/usbrole/device"', drive)
+assert 'ZyperOS G350 card' in drive
 # Source only: the G350 build must not change the released R36S's defaults.
 assert '.rumble = false' in code('src/device/r36s_profile.c')
 assert 'OUTPUT=HP' in read('plastron/buildroot/board/r36s/rootfs-overlay/etc/default/jackswitch')

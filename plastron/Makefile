@@ -67,7 +67,9 @@ cores:
 # The volume is created owned by root; the build runs as uid 1000
 volume:
 	docker volume create $(VOLUME) >/dev/null
-	docker run --rm -v $(VOLUME):/work --user root $(IMAGE) chown 1000:1000 /work
+	# Keep the volume nonempty: Docker otherwise copies /work's root ownership
+	# from the image again on the next mount, undoing a chown of an empty volume.
+	docker run --rm -v $(VOLUME):/work --user root $(IMAGE) install -d -o 1000 -g 1000 /work /work/dl
 
 image: builder volume cores
 	$(DOCKER_RUN) sh /src/scripts/build.sh
