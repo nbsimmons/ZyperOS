@@ -34,6 +34,13 @@ assert 'zy_overlay' not in prelude
 assert 'G350BOOT' in read(board + 'genimage.cfg')
 assert 'BOOT_LABEL=G350BOOT' in read(board + 'rootfs-overlay/etc/default/datapart')
 assert '.userdata/g350' in read('sd/g350/device.sh')
+# Kconfig defaults these on when their explicit "not set" lines are lost
+# while copying a defconfig. Keep the tested R36S read-only/init policy.
+config = read('plastron/buildroot/configs/g350_defconfig')
+for option in ('BR2_TARGET_GENERIC_GETTY', 'BR2_TARGET_ROOTFS_EXT2',
+               'BR2_TARGET_ROOTFS_TAR', 'BR2_TARGET_GENERIC_REMOUNT_ROOTFS_RW',
+               'BR2_PACKAGE_URANDOM_SCRIPTS'):
+    assert f'# {option} is not set' in config, option
 # Without a board facts file usbdrive falls back to Pixel 2's portrait
 # display, opposite A/B caps and unheld port; it would also lose its hold
 # capability in /etc/zyperos/system.
